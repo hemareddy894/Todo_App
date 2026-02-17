@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A modern futuristic Todo application with glassmorphism design">
+    <meta name="theme-color" content="#00d9ff">
+    <title>TaskFlow - Modern Task Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-gradient"></div>
+    <div class="animated-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header Section -->
+        <header class="app-header glass-effect">
+            <div class="header-glow"></div>
+            <div class="header-content">
+                <div class="logo-icon">✨</div>
+                <h1 class="app-title">TaskFlow</h1>
+                <p class="app-subtitle">Turn ideas into action. One focused step at a time.</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item glass-effect-small">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-value neon-cyan" id="totalTasks">0</span>
+                </div>
+                <div class="stat-item glass-effect-small">
+                    <span class="stat-label">Done</span>
+                    <span class="stat-value neon-green" id="completedTasks">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Input Section -->
+            <section class="input-section">
+                <form id="taskForm" class="task-form glass-effect" novalidate>
+                    <div class="input-wrapper">
+                        <span class="input-icon">→</span>
+                        <input
+                            type="text"
+                            id="taskTitle"
+                            class="task-input"
+                            placeholder="Enter a clear task title..."
+                            maxlength="100"
+                            aria-label="Task title"
+                            required
+                        >
+                    </div>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✎</span>
+                        <textarea
+                            id="taskDesc"
+                            class="task-input"
+                            placeholder="Add a short, motivating description..."
+                            maxlength="300"
+                            rows="2"
+                            aria-label="Task description"
+                            required
+                        ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-glow" aria-label="Add new task">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text">Add Task</span>
+                    </button>
+                </form>
+                <div id="errorMessage" class="error-message" role="alert"></div>
+            </section>
+
+            <!-- Filter Section -->
+            <section class="filter-section">
+                <div class="filter-buttons glass-effect">
+                    
+                    <button class="filter-btn active neon-cyan" data-filter="all" aria-label="Show all tasks">All Tasks</button>
+                    <button class="filter-btn" data-filter="active" aria-label="Show active tasks">Active</button>
+                    <button class="filter-btn neon-green" data-filter="completed" aria-label="Show completed tasks">Completed</button>
+                </div>
+                <button id="clearBtn" class="btn btn-danger-small btn-glow" aria-label="Clear all completed tasks">🗑 Clear</button>
+            </section>
+
+            <!-- Analytics Section -->
+            <section class="analytics-section">
+                <!-- Calendar Widget -->
+                <div class="calendar-widget glass-effect">
+                    <div class="calendar-header">
+                        <button id="prevMonth" class="calendar-nav-btn" aria-label="Previous month">&lt;</button>
+                        <h3 id="currentMonth" class="calendar-month-year">January 2026</h3>
+                        <button id="nextMonth" class="calendar-nav-btn" aria-label="Next month">&gt;</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
+                        <div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div id="calendarDays" class="calendar-days">
+                        <!-- Calendar days will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Statistics/Graphs Section -->
+                <div class="stats-charts-container">
+                    <!-- Visit Frequency Chart -->
+                    <div class="chart-card glass-effect">
+                        <h3 class="chart-title">📊 Visit Frequency</h3>
+                        <canvas id="visitChart" class="chart-canvas" width="300" height="150"></canvas>
+                    </div>
+
+                    <!-- Task Adding Pattern Chart -->
+                    <div class="chart-card glass-effect">
+                        <h3 class="chart-title">📈 Tasks Added</h3>
+                        <canvas id="tasksChart" class="chart-canvas" width="300" height="150"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks List Section -->
+            <section class="tasks-section glass-effect">
+                <div class="tasks-header">
+                    <h2>Your Tasks</h2>
+                    <div class="tasks-header-indicator"></div>
+                </div>
+                <div id="tasksList" class="tasks-list">
+                    <!-- Task items will be dynamically inserted here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-state-icon">🎯</div>
+                    <h3>No tasks yet</h3>
+                    <p>Create your first task to get started!</p>
+                </div>
+
+                <!-- No Tasks Matching Filter -->
+                <div id="noFilter" class="empty-state hidden">
+                    <div class="empty-state-icon">🔍</div>
+                    <h3>No tasks found</h3>
+                    <p>Try a different filter</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>✨ TaskFlow • Modern Task Management • Built with Pure Web Technologies</p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass-effect">
+            <div class="modal-header">
+                <h2>✏️ Edit Task</h2>
+                <button class="modal-close neon-pink" aria-label="Close edit modal">&times;</button>
+            </div>
+            <form id="editForm" class="task-form" novalidate>
+                <input
+                    type="text"
+                    id="editTitle"
+                    class="task-input"
+                    maxlength="100"
+                    aria-label="Edit task title"
+                    required
+                >
+                <textarea
+                    id="editDesc"
+                    class="task-input"
+                    maxlength="300"
+                    rows="3"
+                    aria-label="Edit task description"
+                    required
+                ></textarea>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary btn-glow">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
